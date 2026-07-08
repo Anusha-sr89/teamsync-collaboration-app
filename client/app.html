@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamSync</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Left rail: workspaces, channels, boards -->
+  <div class="rail">
+    <div class="rail-header">
+      <div class="workspace-picker" id="workspacePicker">
+        <span id="workspaceName">Loading…</span>
+        <span>▾</span>
+      </div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-section-title">
+        <span>Channels</span>
+        <button id="addChannelBtn" title="Add channel" aria-label="Add channel">+</button>
+      </div>
+      <div id="channelList"></div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-section-title"><span>Boards</span></div>
+      <div id="boardList"></div>
+    </div>
+
+    <div class="rail-footer">
+      <div class="avatar" id="meAvatar"></div>
+      <div style="flex:1; min-width:0;">
+        <div id="meName" style="font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        <button id="logoutBtn" style="font-size:11.5px; color:var(--text-muted);">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center pane: chat or board -->
+  <div class="main-pane">
+    <div class="pane-header">
+      <div class="pane-title" id="paneTitle">#general</div>
+      <div class="view-toggle">
+        <button id="chatTabBtn" class="active">Chat</button>
+        <button id="boardTabBtn">Board</button>
+      </div>
+    </div>
+
+    <!-- Chat view -->
+    <div id="chatView">
+      <div class="chat-area" id="chatArea"></div>
+      <div class="typing-indicator" id="typingIndicator"></div>
+      <div class="composer">
+        <input type="text" id="messageInput" placeholder="Message #general" />
+        <button class="btn btn-ai btn-sm" id="aiReplyBtn">✨ Suggest reply</button>
+        <button class="btn btn-primary btn-sm" id="sendBtn">Send</button>
+      </div>
+    </div>
+
+    <!-- Board view -->
+    <div id="boardView" style="display:none; flex:1; overflow:hidden;">
+      <div class="board-area" id="boardArea"></div>
+    </div>
+  </div>
+
+  <!-- Right rail: presence + AI panel -->
+  <div class="side-rail">
+    <div class="rail-section-title" style="padding:16px 14px 0;">Online now</div>
+    <div class="presence-list" id="presenceList"></div>
+
+    <div class="ai-panel">
+      <div class="ai-panel-title">✨ AI smart suggestions</div>
+      <div class="ai-output" id="aiOutput">Click "Suggest reply" while chatting, or "✨ Break down" on any task card.</div>
+    </div>
+  </div>
+</div>
+
+<!-- New channel modal -->
+<div class="modal-overlay" id="channelModal">
+  <div class="modal">
+    <h3>New channel</h3>
+    <div class="field"><label>Channel name</label><input type="text" id="newChannelName" placeholder="design-team" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="cancelChannelBtn">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="createChannelBtn">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- New task modal -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <h3>New task</h3>
+    <div class="field"><label>Title</label><input type="text" id="newTaskTitle" placeholder="Write API documentation" /></div>
+    <div class="field"><label>Priority</label>
+      <select id="newTaskPriority" style="width:100%; background:var(--bg-2); border:1px solid var(--border); color:var(--text-primary); padding:10px; border-radius:6px;">
+        <option value="0">Low</option><option value="1" selected>Medium</option><option value="2">High</option><option value="3">Urgent</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="cancelTaskBtn">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="createTaskBtn">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- New workspace modal -->
+<div class="modal-overlay" id="workspaceModal">
+  <div class="modal">
+    <h3>New workspace</h3>
+    <div class="field"><label>Workspace name</label><input type="text" id="newWorkspaceName" placeholder="Product Team" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="cancelWorkspaceBtn">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="createWorkspaceBtn">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/realtime.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

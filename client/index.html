@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TeamSync — Real-time collaboration</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div class="auth-shell">
+  <div class="auth-visual">
+    <div class="brand-row">
+      <div class="brand-mark">TS</div>
+      <span class="brand">TeamSync</span>
+    </div>
+
+    <div>
+      <h1 class="tagline">Where teams plan, talk, and ship —<br><span class="accent-text">in real time.</span></h1>
+
+      <div class="mock-board" aria-hidden="true">
+        <div class="mock-col">
+          <div class="mock-col-title">In progress</div>
+          <div class="mock-card">Design review</div>
+          <div class="mock-card">API integration</div>
+        </div>
+        <div class="mock-col">
+          <div class="mock-col-title">Review</div>
+          <div class="mock-card">Auth flow</div>
+        </div>
+        <div class="mock-col">
+          <div class="mock-col-title">Done</div>
+          <div class="mock-card">Schema design</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-dot"></div>
+        <div>
+          <h3>Live everything</h3>
+          <p>Messages, task moves, and cursors sync instantly over SignalR WebSockets.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot" style="background:var(--ai); box-shadow:0 0 0 4px var(--ai-soft);"></div>
+        <div>
+          <h3>AI smart suggestions</h3>
+          <p>Azure OpenAI breaks tasks into subtasks and drafts replies on demand.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-dot"></div>
+        <div>
+          <h3>Built for scale</h3>
+          <p>Role-based workspaces, JWT auth, and a Redis backplane for horizontal scaling.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <h1 id="formTitle">Welcome back</h1>
+      <p class="sub" id="formSub">Sign in to your workspaces.</p>
+
+      <div class="error-banner" id="errorBanner"></div>
+
+      <form id="authForm">
+        <div class="field" id="nameField" style="display:none;">
+          <label for="displayName">Display name</label>
+          <input type="text" id="displayName" placeholder="Anusha Sharma" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" placeholder="you@company.com" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;" id="submitBtn">Sign in</button>
+      </form>
+
+      <p class="auth-switch">
+        <span id="switchPrompt">Don't have an account?</span>
+        <button id="switchBtn" type="button">Create one</button>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  let mode = 'login';
+  const $ = (id) => document.getElementById(id);
+
+  $('switchBtn').addEventListener('click', () => {
+    mode = mode === 'login' ? 'register' : 'login';
+    const isRegister = mode === 'register';
+    $('formTitle').textContent = isRegister ? 'Create your account' : 'Welcome back';
+    $('formSub').textContent = isRegister ? 'Set up your workspace in seconds.' : 'Sign in to your workspaces.';
+    $('nameField').style.display = isRegister ? 'block' : 'none';
+    $('submitBtn').textContent = isRegister ? 'Create account' : 'Sign in';
+    $('switchPrompt').textContent = isRegister ? 'Already have an account?' : "Don't have an account?";
+    $('switchBtn').textContent = isRegister ? 'Sign in' : 'Create one';
+    $('errorBanner').style.display = 'none';
+  });
+
+  $('authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    const displayName = $('displayName').value.trim();
+    const errorBanner = $('errorBanner');
+    errorBanner.style.display = 'none';
+
+    try {
+      const result = mode === 'login'
+        ? await TeamSyncApi.login(email, password)
+        : await TeamSyncApi.register(email, password, displayName);
+
+      TeamSyncApi.saveSession(result.token, result.user);
+      window.location.href = 'app.html';
+    } catch (err) {
+      errorBanner.textContent = err.message || 'Something went wrong. Please try again.';
+      errorBanner.style.display = 'block';
+    }
+  });
+
+  // If already signed in, skip straight to the app
+  if (TeamSyncApi.getToken()) window.location.href = 'app.html';
+</script>
+</body>
+</html>
